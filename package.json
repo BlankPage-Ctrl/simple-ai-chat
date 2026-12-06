@@ -21,6 +21,7 @@
     "typescript": "^5.9.3"
   },
   "dependencies": {
+    "@ai-sdk/openai": "4.0.30",
     "ai": "^7.0.51",
     "hono": "^4.13.0",
     "ollama-ai-provider-v2": "^4.0.1",

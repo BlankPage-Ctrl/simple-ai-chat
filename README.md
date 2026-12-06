@@ -1,8 +1,9 @@
 # Simple AI Chat
 
-A minimal AI chat app with multiple model support with **Native Ollama API** (`ollama-ai-provider-v2`), streaming responses, reasoning/thinking support, AES-256-GCM encrypted communication, and single-binary deployment.
+A minimal AI chat app with multiple model support with **Native Ollama API** (`ollama-ai-provider-v2`) and **OpenAI-compatible `/v1/chat/completions`** servers (`@ai-sdk/openai` — llama.cpp `llama-server`, LM Studio, vLLM, ...), streaming responses, reasoning/thinking support, AES-256-GCM encrypted communication, and single-binary deployment.
 
 > **Migration note:** `v2` switched from `@ai-sdk/openai-compatible` to native Ollama provider. Default `baseURL` is now `http://localhost:11434/api` (not `/v1`). See [Ollama Options & Thinking](#ollama-options--thinking) for the new flags.
+> Each model now has an explicit `provider`: `"ollama"` (native `/api`) or `"openai"` (OpenAI-compat `/v1/chat/completions`). Default is `"ollama"`.
 
 ## Quick Start (Download from Releases)
 
@@ -15,9 +16,14 @@ The easiest way: download the binary from [GitHub Releases](https://github.com/B
 # With custom base URL + thinking model
 ./simple-chat --default-base-url="http://localhost:11434/api" --model-id="qwen3:8b" --think
 
+# llama.cpp llama-server (OpenAI-compatible, serves POST /v1/chat/completions)
+./simple-chat --provider=openai --default-base-url="http://localhost:8080/v1" --model-id="your-gguf-model"
+
 # Windows
 simple-chat.exe --model-id="llama3.2"
 ```
+
+> For `provider=openai`, `baseURL` must be the `/v1` root (e.g. `http://localhost:8080/v1`) — not `.../v1/chat` or `.../v1/chat/completions`. No API key needed for local servers. Ollama-only `think`/`options` are ignored for `openai` models.
 
 Requires [Ollama](https://ollama.com) running locally (`ollama serve` + `ollama pull llama3.2`). Open `http://localhost:3000` in your browser.
 
@@ -27,6 +33,7 @@ Requires [Ollama](https://ollama.com) running locally (`ollama serve` + `ollama 
 |----------|-------------|---------|-------------|
 | `--port` | `PORT` | `3000` | Server port |
 | `--default-name` | `AI_MODEL_NAME` | `"default"` | Default model display name |
+| `--provider` | `AI_PROVIDER` | `"ollama"` | Model provider: `"ollama"` (native `/api`) or `"openai"` (OpenAI-compat `/v1/chat/completions`: llama.cpp `llama-server`, LM Studio, vLLM) |
 | `--default-base-url` | `AI_BASE_URL` / `OLLAMA_BASE_URL` | `"http://localhost:11434/api"` | Ollama API base URL (`--ollama-base-url` alias also works) |
 | `--model-id` | `AI_MODEL_ID` | `"llama3.2"` | Model identifier (e.g. `llama3.2`, `qwen3:8b`, `deepseek-r1:7b`) |
 | `--default-api-key` | `AI_API_KEY` | `""` | API key (optional for Ollama local) |
@@ -81,6 +88,10 @@ curl -X POST http://localhost:3000/api/chat -H "content-type: application/json" 
 # Dynamic model with its own think/options
 curl -X POST http://localhost:3000/api/models -H "content-type: application/json" \
   -d '{"name":"qwen-thinking","baseURL":"http://localhost:11434/api","modelId":"qwen3:8b","think":true,"options":{"num_ctx":4096}}'
+
+# Dynamic OpenAI-compatible model (llama-server / LM Studio / vLLM)
+curl -X POST http://localhost:3000/api/models -H "content-type: application/json" \
+  -d '{"name":"llama-local","provider":"openai","baseURL":"http://localhost:8080/v1","modelId":"your-gguf-model"}'
 ```
 
 `GET /api/health` now returns `{"ollama":{"baseURL","think","options"}}` and `GET /api/models` includes `options`/`think` per model.

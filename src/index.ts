@@ -31,7 +31,7 @@ if (config.mode === "combined") {
 
   Bun.serve({ port, fetch: app.fetch, idleTimeout: config.idleTimeout });
   console.log(`[combined] AI Chat server running on http://localhost:${port}`);
-  console.log(`Default model: ${defaultModel.name} (${defaultModel.modelId}) @ ${defaultModel.baseURL}`);
+  console.log(`Default model: ${defaultModel.name} (${defaultModel.modelId}) @ ${defaultModel.baseURL} [${defaultModel.provider}]`);
   if (config.ollamaOptions) console.log(`Ollama options: ${JSON.stringify(config.ollamaOptions)}`);
   if (config.think !== undefined) console.log(`Ollama think: ${config.think}`);
 
@@ -44,7 +44,7 @@ if (config.mode === "combined") {
 
   Bun.serve({ port, fetch: app.fetch, idleTimeout: config.idleTimeout });
   console.log(`[backend-only] API server running on http://localhost:${port}`);
-  console.log(`Default model: ${defaultModel.name} (${defaultModel.modelId}) @ ${defaultModel.baseURL}`);
+  console.log(`Default model: ${defaultModel.name} (${defaultModel.modelId}) @ ${defaultModel.baseURL} [${defaultModel.provider}]`);
   if (config.ollamaOptions) console.log(`Ollama options: ${JSON.stringify(config.ollamaOptions)}`);
   if (config.think !== undefined) console.log(`Ollama think: ${config.think}`);
   console.log(`Encryption: AES-256-GCM (key set)`);

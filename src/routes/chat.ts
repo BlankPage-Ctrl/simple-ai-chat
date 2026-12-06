@@ -1,6 +1,6 @@
 import { Hono } from "hono";
 import { streamText, type ModelMessage } from "ai";
-import { chatHistory, activeAbortControllers, CHAT_ID, getModel } from "../store";
+import { chatHistory, activeAbortControllers, CHAT_ID, getModel, models } from "../store";
 import { config } from "../config";
 import { deriveKey, encrypt, decrypt } from "../crypto";
 import type { OllamaOptions } from "../types";
@@ -79,14 +79,21 @@ chat.post("/", async (c) => {
     activeAbortControllers.set(CHAT_ID, abortController);
 
     const model = getModel(modelName);
+    const modelRecord = (modelName && models.get(modelName)) || [...models.values()][0];
+    const isOllama = (modelRecord?.provider ?? "ollama") === "ollama";
 
     const timeout: { totalMs?: number; chunkMs?: number } = {};
     if (config.timeoutTotal) timeout.totalMs = config.timeoutTotal;
     if (config.timeoutChunk) timeout.chunkMs = config.timeoutChunk;
     const effectiveThink = requestThink ?? config.think;
     const effectiveOptions = requestOptions ?? config.ollamaOptions;
+    if (!isOllama && (requestThink !== undefined || requestOptions !== undefined)) {
+      console.warn(
+        `[chat] ignoring Ollama-only "think"/"options" for OpenAI-compatible model "${modelRecord?.name ?? modelName}"`
+      );
+    }
     const providerOptions =
-      effectiveThink !== undefined || effectiveOptions !== undefined
+      isOllama && (effectiveThink !== undefined || effectiveOptions !== undefined)
         ? ({
             ollama: {
               ...(effectiveThink !== undefined ? { think: effectiveThink } : {}),
