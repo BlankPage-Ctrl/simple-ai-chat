@@ -7,6 +7,7 @@ const modelRoutes = new Hono();
 modelRoutes.get("/", (c) => {
   const list = [...models.values()].map((m) => ({
     name: m.name,
+    provider: m.provider,
     modelId: m.modelId,
     baseURL: m.baseURL,
     hasApiKey: !!m.apiKey,
@@ -22,8 +23,13 @@ modelRoutes.post("/", async (c) => {
     if (!body.name || !body.baseURL || !body.modelId) {
       return c.json({ error: "name, baseURL, and modelId are required" }, 400);
     }
+    const provider = body.provider ?? "ollama";
+    if (provider !== "ollama" && provider !== "openai") {
+      return c.json({ error: 'provider must be "ollama" or "openai"' }, 400);
+    }
     models.set(body.name, {
       name: body.name,
+      provider,
       baseURL: body.baseURL,
       apiKey: body.apiKey || "",
       modelId: body.modelId,

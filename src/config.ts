@@ -1,10 +1,21 @@
-import type { AIModel, OllamaOptions } from "./types";
+import type { AIModel, ModelProvider, OllamaOptions } from "./types";
 import { parseDuration } from "./duration";
 
 export type AppMode = "combined" | "backend-only" | "frontend-only";
 
+export const VALID_PROVIDERS: readonly ModelProvider[] = ["ollama", "openai"];
+
+export function parseProvider(raw: string | undefined, source: string): ModelProvider | undefined {
+  if (raw === undefined || raw.trim() === "") return undefined;
+  const v = raw.trim().toLowerCase();
+  if (v === "ollama" || v === "openai") return v;
+  console.error(`Error: invalid provider "${raw}" from ${source} (expected "ollama" or "openai")`);
+  process.exit(1);
+}
+
 interface CLIConfig {
   defaultName: string;
+  provider: ModelProvider;
   defaultBaseURL: string;
   modelId: string;
   defaultApiKey: string;
@@ -136,6 +147,10 @@ function parseArgs(): CLIConfig {
 
   return {
     defaultName: map.get("default-name") ?? process.env.AI_MODEL_NAME ?? "default",
+    provider:
+      parseProvider(map.get("provider"), "--provider") ??
+      parseProvider(process.env.AI_PROVIDER, "AI_PROVIDER") ??
+      "ollama",
     defaultBaseURL:
       map.get("default-base-url") ??
       map.get("ollama-base-url") ??
@@ -161,6 +176,7 @@ export const config = parseArgs();
 export function createDefaultModel(): AIModel {
   return {
     name: config.defaultName,
+    provider: config.provider,
     baseURL: config.defaultBaseURL,
     apiKey: config.defaultApiKey,
     modelId: config.modelId,

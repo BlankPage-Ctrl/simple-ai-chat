@@ -1,3 +1,5 @@
+export type ModelProvider = "ollama" | "openai";
+
 export interface OllamaOptions {
   num_ctx?: number;
   repeat_last_n?: number;
@@ -13,6 +15,10 @@ export interface OllamaOptions {
 
 export interface AIModel {
   name: string;
+  // "ollama" = native Ollama API (baseURL .../api).
+  // "openai" = OpenAI-compatible /v1/chat/completions
+  //   (llama.cpp llama-server, LM Studio, vLLM, ...).
+  provider: ModelProvider;
   baseURL: string;
   apiKey: string;
   modelId: string;
